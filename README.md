@@ -20,7 +20,7 @@ jobs:
       - name: Assess the bundled example
         id: evidence
         continue-on-error: true
-        uses: manpreet712/canary-evidence-action@v1.0.0
+        uses: manpreet712/canary-evidence-action@98dd091979179af2de20422cf5c808e1b2f19321 # v1.0.0
         with:
           sample: 'true'
       - name: Confirm the expected HOLD
@@ -55,7 +55,7 @@ jobs:
           persist-credentials: false
       - name: Check excess failures
         id: evidence
-        uses: manpreet712/canary-evidence-action@v1.0.0
+        uses: manpreet712/canary-evidence-action@98dd091979179af2de20422cf5c808e1b2f19321 # v1.0.0
         with:
           config: evidence/config.json
           counts: evidence/window.csv
@@ -97,6 +97,10 @@ The CSV header is `window,arm,route,assigned,observed,failed`. Supply one row pe
 | `synthetic` | `true` when the built-in sample option was selected. This flag cannot establish where caller-supplied data came from. |
 
 The four numerical evidence fields are empty for INVALID. GitHub also records the step outcome as success or failure. Keep sensitive data out of public workflows. The action reports aggregate values and fixed messages. The runner itself may display input paths.
+
+## Security and privacy
+
+Use a separate check job without deployment credentials. Keep sensitive evidence out of public repositories. The [security policy](https://github.com/manpreet712/canary-evidence-action/security/policy) explains the reporting boundaries and how to contact the maintainer privately.
 
 ## Source and support
 
