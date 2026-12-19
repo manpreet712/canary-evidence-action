@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Verify Canary Evidence
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Run unit tests
+        run: python3 -B -m unittest discover -v
+      - name: Vary only the candidate checkout outcomes
+        run: |
+          sed 's/,checkout,50,48,0$/,checkout,50,49,0/' examples/window.csv > promote.csv
+          sed 's/,checkout,50,48,0$/,checkout,50,50,2/' examples/window.csv > stop.csv
+          sed 's/,checkout,50,48,0$/,checkout,50,51,0/' examples/window.csv > invalid.csv
+
+      - name: At the limit
+        id: promote
+        uses: ./
+        with:
+          config: examples/config.json
+          counts: promote.csv
+      - name: Two missing outcomes
+        id: hold
+        uses: ./
+        continue-on-error: true
+        with:
+          config: examples/config.json
+          counts: examples/window.csv
+      - name: Two confirmed failures
+        id: stop
+        uses: ./
+        continue-on-error: true
+        with:
+          config: examples/config.json
+          counts: stop.csv
+      - name: More observations than assignments
+        id: invalid
+        uses: ./
+        continue-on-error: true
+        with:
+          config: examples/config.json
+          counts: invalid.csv
+      - name: Bundled example
+        id: sample
+        uses: ./
+        continue-on-error: true
+        with:
+          sample: 'true'
+
+      - name: Check original outcomes and action outputs
+        env:
+          PROMOTE: ${{ toJSON(steps.promote) }}
+          HOLD: ${{ toJSON(steps.hold) }}
+          STOP: ${{ toJSON(steps.stop) }}
+          INVALID: ${{ toJSON(steps.invalid) }}
+          SAMPLE: ${{ toJSON(steps.sample) }}
+        run: |
+          python3 -I -B - <<'PY'
+          import json
+          import os
+
+          for case, code in [("PROMOTE", "0"), ("HOLD", "3"), ("STOP", "4"),
+                             ("INVALID", "2"), ("SAMPLE", "3")]:
+              step = json.loads(os.environ[case])
+              outputs = step["outputs"]
+              expected = ("success" if code == "0" else "failure",
+                          "HOLD" if case == "SAMPLE" else case, code,
+                          "true" if case == "SAMPLE" else "false")
+              actual = (step["outcome"], outputs["decision"], outputs["exit-code"], outputs["synthetic"])
+              if actual != expected:
+                  raise SystemExit(f"{case} failed the action contract")
+              print(f"{case} verified")
+          PY

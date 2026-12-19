@@ -1,0 +1,6 @@
+Canary Evidence Action
+Copyright 2026 Manpreet Singh Sachdeva
+
+This distribution includes core.py, schema.py, counts.py and the two sample
+files from Canary Evidence Toolkit v0.2.0, distributed under Apache-2.0.
+https://github.com/manpreet712/canary-evidence-toolkit/tree/81a4fc5ec3125d139d52276ee8da4f429710d293

@@ -1,0 +1,5 @@
+window,arm,route,assigned,observed,failed
+rollout-7,control,browse,150,150,0
+rollout-7,control,checkout,50,50,0
+rollout-7,candidate,browse,150,150,0
+rollout-7,candidate,checkout,50,48,0

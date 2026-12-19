@@ -1,0 +1,9 @@
+{
+  "window": "rollout-7",
+  "mix": {"browse": "3/4", "checkout": "1/4"},
+  "threshold": "1/200",
+  "expected": {
+    "control": {"browse": 150, "checkout": 50},
+    "candidate": {"browse": 150, "checkout": 50}
+  }
+}

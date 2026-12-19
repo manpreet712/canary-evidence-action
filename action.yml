@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Canary Evidence
+description: Check whether missing request outcomes could change a canary rollout decision using exact counts by route.
+author: Manpreet Singh Sachdeva
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  config:
+    description: Workspace-relative JSON file with window, route mix, threshold and independent assignment totals.
+    required: false
+    default: ''
+  counts:
+    description: Workspace-relative CSV file with one row per arm and route for the same window.
+    required: false
+    default: ''
+  sample:
+    description: Run the bundled synthetic HOLD example instead of supplying files.
+    required: false
+    default: 'false'
+  summary:
+    description: Write aggregate bounds and the decision to the GitHub job summary.
+    required: false
+    default: 'true'
+
+outputs:
+  decision:
+    description: PROMOTE, HOLD, STOP or INVALID.
+    value: ${{ steps.check.outputs.decision }}
+  exit-code:
+    description: '0 for PROMOTE, 3 for HOLD, 4 for STOP or 2 for INVALID.'
+    value: ${{ steps.check.outputs.exit-code }}
+  lower:
+    description: Smallest possible excess failure rate as an exact fraction, empty on invalid input.
+    value: ${{ steps.check.outputs.lower }}
+  upper:
+    description: Largest possible excess failure rate as an exact fraction, empty on invalid input.
+    value: ${{ steps.check.outputs.upper }}
+  threshold:
+    description: Allowed excess failure rate, empty on invalid input.
+    value: ${{ steps.check.outputs.threshold }}
+  unresolved:
+    description: Number of assigned requests with unknown outcomes, empty on invalid input.
+    value: ${{ steps.check.outputs.unresolved }}
+  synthetic:
+    description: Whether the built-in sample option was selected.
+    value: ${{ steps.check.outputs.synthetic }}
+
+runs:
+  using: composite
+  steps:
+    - name: Evaluate the closed window
+      id: check
+      shell: bash
+      env:
+        CE_CONFIG: ${{ inputs.config }}
+        CE_COUNTS: ${{ inputs.counts }}
+        CE_SAMPLE: ${{ inputs.sample }}
+        CE_SUMMARY: ${{ inputs.summary }}
+      run: python3 -I -B -S "$GITHUB_ACTION_PATH/run.py"
